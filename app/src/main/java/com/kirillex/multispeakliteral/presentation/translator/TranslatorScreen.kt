@@ -185,7 +185,6 @@ fun TranslatorScreenContent(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(BrandBlue)
             ) {
                 TopNavigationBar(
                     onFavoritesClick = { onIntent(TranslatorIntent.OpenFavorites) }

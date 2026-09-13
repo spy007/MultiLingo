@@ -15,9 +15,9 @@ val mainFont = FontFamily(
 )
 
 val titleBarFont = FontFamily(
-    Font(R.font.quicksand_regular, FontWeight.Normal),
-    Font(R.font.quicksand_medium, FontWeight.Medium),
-    Font(R.font.quicksand_bold, FontWeight.Bold)
+    Font(R.font.google_sans_regular, FontWeight.Normal),
+    Font(R.font.google_sans_medium, FontWeight.Medium),
+    Font(R.font.google_sans_bold, FontWeight.Bold)
 )
 
 // Set of Material typography styles to start with

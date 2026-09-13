@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "LiteralTranslator"
+rootProject.name = "MultiLingo"
 include(":app")
  
