@@ -1,16 +1,18 @@
 plugins {
+    // Этот плагин нужен только для создания основного исполняемого приложения (которое генерирует итоговый APK-файл для установки пользователем). На весь проект такой модуль обычно один — это твой модуль :app.
     alias(libs.plugins.android.application)
-    alias(libs.plugins.jetbrains.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.google.devtools.ksp)
+
+    id("androidx.baselineprofile") // Убрано явное указание версии, чтобы избежать конфликта classpath
 }
 
 android {
-    namespace = "com.kirillex.multispeakliteral"
+    namespace = "com.kirillex.multilingo"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.kirillex.multispeakliteral"
+        applicationId = "com.kirillex.multilingo"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
@@ -24,23 +26,22 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true // R8 включен для релиза
+            isShrinkResources = true // Сжатие ресурсов включено
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+        debug {
+            isMinifyEnabled = false // isShrinkResources удален, чтобы не было варнинга
         }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-    buildFeatures {
-        compose = true
-    }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -49,11 +50,11 @@ android {
 }
 
 dependencies {
-
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.profileinstaller)
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
@@ -64,6 +65,7 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)
+    "baselineProfile"(project(":app:baselineprofile"))
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
     // Google ML Kit On-Device Translation SDK

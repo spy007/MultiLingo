@@ -1,0 +1,593 @@
+package com.kirillex.multilingo.presentation.translator.components
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import com.kirillex.multilingo.R
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Popup
+import com.kirillex.multilingo.ui.theme.*
+import kotlin.math.roundToInt
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+
+@Composable
+fun DecorativeBackground(modifier: Modifier = Modifier) {
+    Box(modifier = modifier
+        .fillMaxWidth()
+        .height(200.dp)) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val width = size.width
+            val height = size.height
+
+            val orangePath = Path().apply {
+                moveTo(0f, 0f)
+                lineTo(width * 0.3f, 0f)
+                quadraticTo(width * 0.3f, height * 0.4f, 0f, height * 0.6f)
+                close()
+            }
+            drawPath(orangePath, BrandOrange)
+
+            val bluePath = Path().apply {
+                moveTo(width, 0f)
+                lineTo(width * 0.7f, 0f)
+                quadraticTo(width * 0.80f, height * 0.5f, width, height * 0.7f)
+                close()
+            }
+            drawPath(
+                bluePath,
+                brush = Brush.linearGradient(
+                    colors = listOf(BrandBlue, Color(0xFF64B5F6)),
+                    start = Offset(width * 0.5f, 0f),
+                    end = Offset(width, height * 0.7f)
+                )
+            )
+
+            val wavePath = Path().apply {
+                moveTo(width, height * 0.1f)
+                quadraticTo(width * 0.8f, height * 0.2f, width * 0.9f, height * 0.5f)
+                lineTo(width, height * 0.55f)
+                close()
+            }
+            drawPath(wavePath, Color.White.copy(alpha = 0.3f))
+        }
+    }
+}
+
+@Composable
+fun AppLogoHeader(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.wrapContentWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = "multi",
+                fontFamily = titleBarFont,
+                fontWeight = FontWeight.Bold,
+                fontSize = 25.sp,
+                color = BrandOrange
+            )
+            Text(
+                text = "lingo",
+                fontFamily = titleBarFont,
+                fontWeight = FontWeight.Bold,
+                fontSize = 25.sp,
+                color = BrandBlue
+            )
+        }
+        Text(
+            text = "& literal",
+            fontFamily = titleBarFont,
+            fontSize = 14.sp,
+            color = Color(0xFF757575),
+            modifier = Modifier.offset(y = (-4).dp)
+        )
+    }
+}
+
+@Composable
+fun TranslationTabs(
+    tabs: List<com.kirillex.multilingo.presentation.translator.TranslationTabState>,
+    selectedTabId: String,
+    onTabSelected: (String) -> Unit,
+    onAddTab: () -> Unit,
+    onRemoveTab: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        LazyRow(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(end = 8.dp)
+        ) {
+            items(tabs, key = { it.id }) { tab ->
+                val isSelected = tab.id == selectedTabId
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (isSelected) Color.White else Color.White.copy(alpha = 0.5f),
+                    shadowElevation = if (isSelected) 2.dp else 0.dp,
+                    modifier = Modifier.clickable { onTabSelected(tab.id) }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = tab.tabName,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            color = if (isSelected) BrandBlue else TextPrimary,
+                            fontSize = 14.sp
+                        )
+                        if (tabs.size > 1) {
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .size(14.dp)
+                                    .clip(CircleShape)
+                                    .clickable { onRemoveTab(tab.id) },
+                                tint = if (isSelected) BrandBlue.copy(alpha = 0.6f) else TextPrimary.copy(
+                                    alpha = 0.4f
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        IconButton(
+            onClick = onAddTab,
+            modifier = Modifier
+                .size(36.dp)
+                .background(Color.White, CircleShape)
+        ) {
+            Icon(
+                Icons.Default.Add,
+                contentDescription = "Add tab",
+                tint = BrandBlue,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun SourceCard(
+    languageName: String,
+    inputText: String,
+    selectedWordRange: IntRange?,
+    selectedWordTranslation: String,
+    isSelectedWordFavorite: Boolean,
+    onInputTextChange: (String) -> Unit,
+    onLanguageClick: () -> Unit,
+    onSpeakClick: () -> Unit,
+    onSelectWord: (IntRange?) -> Unit,
+    onToggleFavoriteWord: () -> Unit,
+    onSpeakWord: () -> Unit,
+    onCopyClick: () -> Unit,
+    onShareClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    modifier = Modifier.clickable(onClick = onLanguageClick),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+//                    FlagIcon(languageName)
+//                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = languageName,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF333333)
+                    )
+                    Icon(
+                        imageVector = Icons.Default.ArrowDropDown,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(16.dp)
+                            .padding(start = 4.dp)
+                    )
+                }
+                IconButton(onClick = onSpeakClick) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_sound),
+                        contentDescription = null,
+                        tint = BrandBlue,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            }
+
+            var textLayoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
+            val annotatedInput = buildAnnotatedString {
+                append(inputText)
+                selectedWordRange?.let { range ->
+                    if (range.first in inputText.indices && range.last < inputText.length) {
+                        addStyle(
+                            SpanStyle(color = Color.Red, fontWeight = FontWeight.Bold),
+                            range.first,
+                            range.last + 1
+                        )
+                    }
+                }
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 80.dp)
+                    .pointerInput(inputText) {
+                        awaitPointerEventScope {
+                            while (true) {
+                                awaitFirstDown(pass = PointerEventPass.Initial)
+                                val up = waitForUpOrCancellation(pass = PointerEventPass.Initial)
+                                if (up != null) {
+                                    textLayoutResult?.let { layout ->
+                                        val position = layout.getOffsetForPosition(up.position)
+                                        if (inputText.isNotEmpty() && position in inputText.indices && !inputText[position].isWhitespace()) {
+                                            var start = position
+                                            while (start > 0 && !inputText[start - 1].isWhitespace()) start--
+                                            var end = position
+                                            while (end < inputText.length && !inputText[end].isWhitespace()) end++
+                                            onSelectWord(start until end)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+            ) {
+                BasicTextField(
+                    value = inputText,
+                    onValueChange = onInputTextChange,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp),
+                    onTextLayout = { textLayoutResult = it },
+                    visualTransformation = {
+                        TransformedText(
+                            annotatedInput,
+                            OffsetMapping.Identity
+                        )
+                    },
+                    textStyle = TextStyle(
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.DarkGray.copy(alpha = 0.6f)
+                    ),
+                    decorationBox = { innerTextField ->
+                        if (inputText.isEmpty()) {
+                            Text(
+                                "Type something...",
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.LightGray
+                            )
+                        }
+                        innerTextField()
+                    }
+                )
+
+                // Word selection popup
+                selectedWordRange?.let { range ->
+                    textLayoutResult?.let { layout ->
+                        if (range.first in inputText.indices) {
+                            val firstBounds = layout.getBoundingBox(range.first)
+                            val lastBounds = layout.getBoundingBox(range.last)
+                            val centerX = (firstBounds.left + lastBounds.right) / 2
+                            val density = LocalDensity.current
+                            Popup(
+                                alignment = Alignment.TopStart,
+                                offset = IntOffset(
+                                    x = (centerX - with(density) { 40.dp.toPx() }).roundToInt()
+                                        .coerceAtLeast(0),
+                                    y = (firstBounds.top - with(density) { 44.dp.toPx() }).roundToInt()
+                                ),
+                                onDismissRequest = { onSelectWord(null) }
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = Color.White,
+                                    shadowElevation = 6.dp
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(
+                                            horizontal = 8.dp,
+                                            vertical = 4.dp
+                                        ), verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        if (selectedWordTranslation.isBlank()) {
+                                            CircularProgressIndicator(
+                                                modifier = Modifier.size(14.dp),
+                                                strokeWidth = 2.dp,
+                                                color = BrandBlue
+                                            )
+                                        } else {
+                                            IconButton(
+                                                onClick = onSpeakWord,
+                                                modifier = Modifier.size(24.dp)
+                                            ) {
+                                                Icon(
+                                                    painter = painterResource(id = R.drawable.ic_sound),
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(14.dp)
+                                                )
+                                            }
+                                            Text(
+                                                text = selectedWordTranslation,
+                                                color = BrandBlue,
+                                                fontSize = 13.sp,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                            IconButton(
+                                                onClick = onToggleFavoriteWord,
+                                                modifier = Modifier.size(24.dp)
+                                            ) {
+                                                Icon(
+                                                    painter = painterResource(id = if (isSelectedWordFavorite) R.drawable.ic_star else R.drawable.ic_star_outlined),
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(14.dp),
+                                                    tint = if (isSelectedWordFavorite) Color(
+                                                        0xFFFFB300
+                                                    ) else Color.LightGray
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                IconButton(onClick = onCopyClick) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_copy),
+                        contentDescription = null,
+                        tint = Color.LightGray,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+                IconButton(onClick = onShareClick) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_share),
+                        contentDescription = null,
+                        tint = Color.LightGray,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun TargetCard(
+    languageName: String,
+    translatedText: String,
+    isFavorite: Boolean,
+    onLanguageClick: () -> Unit,
+    onSpeakClick: () -> Unit,
+    onFavoriteClick: () -> Unit,
+    onCopyClick: () -> Unit,
+    onRemoveClick: (() -> Unit)? = null,
+    onShareClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    modifier = Modifier.clickable(onClick = onLanguageClick),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+//                    FlagIcon(languageName)
+//                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = languageName,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF333333)
+                    )
+                    Icon(
+                        imageVector = Icons.Default.ArrowDropDown,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(16.dp)
+                            .padding(start = 4.dp)
+                    )
+                }
+                Row {
+                    IconButton(onClick = onSpeakClick) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_sound),
+                            contentDescription = null,
+                            tint = BrandBlue,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                    if (onRemoveClick != null) {
+                        IconButton(onClick = onRemoveClick) {
+                            Icon(
+                                Icons.Default.Close,
+                                contentDescription = "Remove",
+                                tint = Color.Red.copy(alpha = 0.5f),
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                }
+            }
+            Text(
+                text = translatedText.ifEmpty { "Translation..." },
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = if (translatedText.isEmpty()) Color.LightGray else BrandBlue,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp)
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                IconButton(onClick = onFavoriteClick) {
+                    Icon(
+                        painter = painterResource(id = if (isFavorite) R.drawable.ic_star else R.drawable.ic_star_outlined),
+                        contentDescription = null,
+                        tint = if (isFavorite) BrandOrange else Color.LightGray,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+                IconButton(onClick = onCopyClick) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_copy),
+                        contentDescription = null,
+                        tint = Color.LightGray,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+                IconButton(onClick = onShareClick) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_share),
+                        contentDescription = null,
+                        tint = Color.LightGray,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun MicButtonSection(
+    onMicClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.padding(horizontal = 32.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Surface(
+            onClick = onMicClick,
+            modifier = Modifier.size(48.dp),
+            shape = CircleShape,
+            color = Color.Transparent,
+            shadowElevation = 8.dp
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .background(
+                        brush = Brush.linearGradient(
+                            colors = listOf(
+                                Color(0xFF42A5F5),
+                                Color(0xFF1976D2)
+                            )
+                        )
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_mic),
+                    contentDescription = "Microphone",
+                    tint = Color.White,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun SwapLanguagesButton(
+    onSwapClick: () -> Unit
+) {
+    Box {
+        Surface(
+            onClick = onSwapClick,
+            modifier = Modifier.size(40.dp),
+            shape = CircleShape,
+            color = Color.White,
+            shadowElevation = 4.dp
+        ) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_swap),
+                    contentDescription = "Swap",
+                    tint = BrandBlue,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+    }
+}

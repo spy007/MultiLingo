@@ -24,4 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "MultiLingo"
 include(":app")
- 
+include(":app:baselineprofile")
