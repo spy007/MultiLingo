@@ -5,14 +5,17 @@ import androidx.lifecycle.viewModelScope
 import com.kirillex.multilingo.domain.repository.TranslationRepository
 import com.kirillex.multilingo.domain.model.LanguageModel
 import com.kirillex.multilingo.utils.getLanguageName
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.util.Locale
+import javax.inject.Inject
 import com.kirillex.multilingo.R
 
-class TranslatorViewModel(
+@HiltViewModel
+class TranslatorViewModel @Inject constructor(
     private val repository: TranslationRepository
 ) : ViewModel() {
 

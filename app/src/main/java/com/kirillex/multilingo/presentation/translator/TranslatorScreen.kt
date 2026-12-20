@@ -29,12 +29,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.kirillex.multilingo.R
-import com.kirillex.multilingo.data.local.AppDatabase
-import com.kirillex.multilingo.data.repository.TranslationRepositoryImpl
 import com.kirillex.multilingo.presentation.translator.components.*
 import com.kirillex.multilingo.ui.theme.*
 import com.kirillex.multilingo.utils.TextToSpeechManager
@@ -42,18 +38,7 @@ import com.kirillex.multilingo.utils.TextToSpeechManager
 @SuppressLint("LocalContextGetResourceValueCall")
 @Composable
 fun TranslatorScreen(modifier: Modifier = Modifier) {
-    val appContext = LocalContext.current.applicationContext
-    val factory = viewModelFactory {
-        initializer {
-            val database = AppDatabase.getDatabase(appContext)
-            TranslatorViewModel(
-                repository = TranslationRepositoryImpl(
-                    favoriteDao = database.favoriteDao()
-                )
-            )
-        }
-    }
-    val viewModel: TranslatorViewModel = viewModel(factory = factory)
+    val viewModel: TranslatorViewModel = hiltViewModel()
     val state by viewModel.viewState.collectAsState()
 
     val context = LocalContext.current
