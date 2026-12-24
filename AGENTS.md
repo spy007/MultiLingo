@@ -21,3 +21,8 @@
 - Render Jetpack Compose previews without an emulator:
   `android preview render --daemon --fqn com.kirillex.multilingo.presentation.translator.TranslatorScreenKt.TranslatorScreenPreview --component-tree --output build/preview/translator_preview.png :app`
 - Inspect the generated `.json` component tree to verify bounds, text truncation, and layout structure.
+
+## CI/CD Pipeline (GitHub Actions)
+- Workflow file: `.github/workflows/android-ci.yml`
+- Automatically runs `./gradlew testDebugUnitTest`, `./gradlew lintDebug`, and `./gradlew assembleDebug` on every push and PR to `master`.
+- Check CI status from CLI: `gh run list --limit 3`
