@@ -16,3 +16,8 @@
 ## Android CLI & Documentation
 - Use `android docs search` to verify modern Jetpack Compose, Room, or AGP 9 APIs before writing code.
 - Use `android preview render` to visually inspect Compose UI changes without needing a full device boot.
+
+## UI Preview Verification (Headless)
+- Render Jetpack Compose previews without an emulator:
+  `android preview render --daemon --fqn com.kirillex.multilingo.presentation.translator.TranslatorScreenKt.TranslatorScreenPreview --component-tree --output /tmp/translator_preview.png :app`
+- Inspect the generated `.json` component tree to verify bounds, text truncation, and layout structure.
