@@ -19,5 +19,5 @@
 
 ## UI Preview Verification (Headless)
 - Render Jetpack Compose previews without an emulator:
-  `android preview render --daemon --fqn com.kirillex.multilingo.presentation.translator.TranslatorScreenKt.TranslatorScreenPreview --component-tree --output /tmp/translator_preview.png :app`
+  `android preview render --daemon --fqn com.kirillex.multilingo.presentation.translator.TranslatorScreenKt.TranslatorScreenPreview --component-tree --output build/preview/translator_preview.png :app`
 - Inspect the generated `.json` component tree to verify bounds, text truncation, and layout structure.

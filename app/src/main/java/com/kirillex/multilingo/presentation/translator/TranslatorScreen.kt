@@ -362,6 +362,18 @@ fun TranslatorScreenPreview() {
                                 translatedText = "Как дела?"
                             )
                         )
+                    ),
+                    TranslationTabState(
+                        id = "2",
+                        tabName = "RU",
+                        inputText = "",
+                        results = listOf(
+                            TranslationResultState(
+                                id = "res2",
+                                targetLanguageName = "English",
+                                translatedText = ""
+                            )
+                        )
                     )
                 ),
                 selectedTabId = "1"

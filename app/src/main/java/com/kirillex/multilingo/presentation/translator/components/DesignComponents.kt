@@ -147,7 +147,7 @@ fun TranslationTabs(
                     modifier = Modifier.clickable { onTabSelected(tab.id) }
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
@@ -157,18 +157,23 @@ fun TranslationTabs(
                             fontSize = 14.sp
                         )
                         if (tabs.size > 1) {
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                contentDescription = null,
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Box(
                                 modifier = Modifier
-                                    .size(14.dp)
+                                    .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                                     .clip(CircleShape)
                                     .clickable { onRemoveTab(tab.id) },
-                                tint = if (isSelected) BrandBlue.copy(alpha = 0.6f) else TextPrimary.copy(
-                                    alpha = 0.4f
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = "Remove tab",
+                                    modifier = Modifier.size(16.dp),
+                                    tint = if (isSelected) BrandBlue.copy(alpha = 0.6f) else TextPrimary.copy(
+                                        alpha = 0.4f
+                                    )
                                 )
-                            )
+                            }
                         }
                     }
                 }
