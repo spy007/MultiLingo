@@ -41,9 +41,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
 import com.kirillex.multilingo.ui.theme.*
 import kotlin.math.roundToInt
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -364,15 +368,18 @@ fun SourceCard(
                         if (range.first in inputText.indices) {
                             val firstBounds = layout.getBoundingBox(range.first)
                             val lastBounds = layout.getBoundingBox(range.last)
-                            val centerX = (firstBounds.left + lastBounds.right) / 2
                             val density = LocalDensity.current
+                            val positionProvider = remember(firstBounds, lastBounds, density) {
+                                WordPopupPositionProvider(
+                                    wordCenterX = (firstBounds.left + lastBounds.right) / 2,
+                                    // Layout coords are relative to the text; the Box anchor starts above the field's top padding.
+                                    wordTop = firstBounds.top + with(density) { textFieldVerticalPadding.toPx() },
+                                    wordBottom = lastBounds.bottom + with(density) { textFieldVerticalPadding.toPx() },
+                                    gapPx = with(density) { 4.dp.roundToPx() }
+                                )
+                            }
                             Popup(
-                                alignment = Alignment.TopStart,
-                                offset = IntOffset(
-                                    x = (centerX - with(density) { 40.dp.toPx() }).roundToInt()
-                                        .coerceAtLeast(0),
-                                    y = (firstBounds.top + with(density) { (textFieldVerticalPadding - 44.dp).toPx() }).roundToInt()
-                                ),
+                                popupPositionProvider = positionProvider,
                                 onDismissRequest = { onSelectWord(null) }
                             ) {
                                 Surface(
@@ -631,5 +638,30 @@ fun SwapLanguagesButton(
                 )
             }
         }
+    }
+}
+
+/**
+ * Positions the word popup so its bottom sits [gapPx] above the selected word, horizontally
+ * centered on it and clamped to the window. Flips below the word if there is no room above.
+ * Word coordinates are relative to the popup's anchor (the input Box).
+ */
+private class WordPopupPositionProvider(
+    private val wordCenterX: Float,
+    private val wordTop: Float,
+    private val wordBottom: Float,
+    private val gapPx: Int
+) : PopupPositionProvider {
+    override fun calculatePosition(
+        anchorBounds: IntRect,
+        windowSize: IntSize,
+        layoutDirection: LayoutDirection,
+        popupContentSize: IntSize
+    ): IntOffset {
+        val x = (anchorBounds.left + wordCenterX.roundToInt() - popupContentSize.width / 2)
+            .coerceIn(0, (windowSize.width - popupContentSize.width).coerceAtLeast(0))
+        val above = anchorBounds.top + wordTop.roundToInt() - gapPx - popupContentSize.height
+        val y = if (above >= 0) above else anchorBounds.top + wordBottom.roundToInt() + gapPx
+        return IntOffset(x, y)
     }
 }
