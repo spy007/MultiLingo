@@ -165,8 +165,18 @@ fun TranslationTabs(
                     shadowElevation = if (isSelected) 2.dp else 0.dp,
                     modifier = Modifier.semantics { role = Role.Tab }
                 ) {
+                    val showClose = tabs.size > 1
                     Row(
-                        modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                        // 16.dp of visual space on both sides: with the close button, the 48.dp touch box
+                        // centers its 16.dp icon, leaving 16.dp of built-in space before and after the glyph.
+                        // Fixed 48.dp height in both states (the close box is exactly 48.dp), so the
+                        // row doesn't jump when a second tab is added; no vertical padding needed.
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .padding(
+                                start = 16.dp,
+                                end = if (showClose) 0.dp else 16.dp
+                            ),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
@@ -175,8 +185,7 @@ fun TranslationTabs(
                             color = if (isSelected) BrandBlue else TextPrimary,
                             fontSize = 14.sp
                         )
-                        if (tabs.size > 1) {
-                            Spacer(modifier = Modifier.width(8.dp))
+                        if (showClose) {
                             Box(
                                 modifier = Modifier
                                     .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
