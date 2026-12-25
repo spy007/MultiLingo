@@ -47,6 +47,10 @@ import androidx.compose.ui.window.Popup
 import com.kirillex.multilingo.ui.theme.*
 import kotlin.math.roundToInt
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 
 @Composable
@@ -173,7 +177,7 @@ fun TranslationTabs(
                                 modifier = Modifier
                                     .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                                     .clip(CircleShape)
-                                    .clickable { onRemoveTab(tab.id) },
+                                    .clickable(role = Role.Button) { onRemoveTab(tab.id) },
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
@@ -238,7 +242,7 @@ fun SourceCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
-                    modifier = Modifier.clickable(onClick = onLanguageClick),
+                    modifier = Modifier.clickable(role = Role.Button, onClick = onLanguageClick),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
 //                    FlagIcon(languageName)
@@ -266,6 +270,11 @@ fun SourceCard(
                 }
             }
 
+            Spacer(modifier = Modifier.height(6.dp))
+
+            val focusRequester = remember { FocusRequester() }
+            val textFieldVerticalPadding = 8.dp
+            val keyboardController = LocalSoftwareKeyboardController.current
             var textLayoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
             val annotatedInput = buildAnnotatedString {
                 append(inputText)
@@ -291,7 +300,13 @@ fun SourceCard(
                                 val up = waitForUpOrCancellation(pass = PointerEventPass.Initial)
                                 if (up != null) {
                                     textLayoutResult?.let { layout ->
-                                        val position = layout.getOffsetForPosition(up.position)
+                                        // Tap is in Box coordinates; the text starts below the field's top padding.
+                                        val local = up.position - Offset(0f, textFieldVerticalPadding.toPx())
+                                        // Ignore taps outside the laid-out text (empty card space only focuses the field).
+                                        if (local.y < 0f || local.y >= layout.size.height) return@let
+                                        val line = layout.getLineForVerticalPosition(local.y)
+                                        if (local.x < layout.getLineLeft(line) || local.x >= layout.getLineRight(line)) return@let
+                                        val position = layout.getOffsetForPosition(local)
                                         if (inputText.isNotEmpty() && position in inputText.indices && !inputText[position].isWhitespace()) {
                                             var start = position
                                             while (start > 0 && !inputText[start - 1].isWhitespace()) start--
@@ -304,13 +319,20 @@ fun SourceCard(
                             }
                         }
                     }
+                    .pointerInput(Unit) {
+                        detectTapGestures(onTap = {
+                            focusRequester.requestFocus()
+                            keyboardController?.show()
+                        })
+                    }
             ) {
                 BasicTextField(
                     value = inputText,
                     onValueChange = onInputTextChange,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 8.dp),
+                        .focusRequester(focusRequester)
+                        .padding(vertical = textFieldVerticalPadding),
                     onTextLayout = { textLayoutResult = it },
                     visualTransformation = {
                         TransformedText(
@@ -349,7 +371,7 @@ fun SourceCard(
                                 offset = IntOffset(
                                     x = (centerX - with(density) { 40.dp.toPx() }).roundToInt()
                                         .coerceAtLeast(0),
-                                    y = (firstBounds.top - with(density) { 44.dp.toPx() }).roundToInt()
+                                    y = (firstBounds.top + with(density) { (textFieldVerticalPadding - 44.dp).toPx() }).roundToInt()
                                 ),
                                 onDismissRequest = { onSelectWord(null) }
                             ) {
@@ -463,7 +485,7 @@ fun TargetCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
-                    modifier = Modifier.clickable(onClick = onLanguageClick),
+                    modifier = Modifier.clickable(role = Role.Button, onClick = onLanguageClick),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
 //                    FlagIcon(languageName)
