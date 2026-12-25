@@ -15,3 +15,9 @@ description: Audit Jetpack Compose UI layouts using component-tree JSON and prev
 3. **Material 3 Touch Targets**: Flag clickable/interactive nodes (`onClick` semantics) whose width or height is smaller than `48dp` (adjusted for density).
 4. **Text Truncation & Zero-Size Nodes**: Flag text nodes with `width == 0` or `height == 0`, or excessively narrow bounds that could cause unintended clipping on a compact `360x640dp` screen.
 5. **Actionable Fix**: For every issue found, map it back to the exact Compose file and line number (`sourceLocation`) and propose a concrete Jetpack Compose fix.
+6. **WCAG Contrast & Visual Hierarchy (PNG Check)**:
+   - Normal body/input text must have at least `4.5:1` contrast against its surface (avoid dimmed gray for active input text).
+   - Interactive icons and inactive tab borders must have at least `3.0:1` contrast so controls remain clearly distinguishable.
+7. **TalkBack & Semantics Completeness**:
+   - All interactive icon buttons (`Speak`, `Copy`, `Share`, `Favorite`) must expose a meaningful `contentDescription` (decorative arrows may use `null`).
+   - Tab rows must use `Modifier.selectableGroup()` and individual tabs must use `Modifier.selectable(selected = ..., role = Role.Tab)`.

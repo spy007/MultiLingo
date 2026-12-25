@@ -24,13 +24,27 @@ fun TranslatorScreenPreview2() {
                 )
             )
         )
+    val previewTab2 =
+        TranslationTabState(
+            id = "preview_tab_2",
+            tabName = "RU",
+            inputText = "",
+            sourceLanguageName = "Russian",
+            results = listOf(
+                TranslationResultState(
+                    id = "res2",
+                    targetLanguageName = "English",
+                    translatedText = ""
+                )
+            )
+        )
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = BackgroundGray
     ) {
         TranslatorScreenContent(
             state = TranslatorState(
-                tabs = listOf(previewTab),
+                tabs = listOf(previewTab, previewTab2),
                 selectedTabId = "preview_tab"
             ),
             onIntent = {}

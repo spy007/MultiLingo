@@ -1,6 +1,8 @@
 package com.kirillex.multilingo.presentation.translator.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -26,6 +28,10 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
@@ -134,17 +140,22 @@ fun TranslationTabs(
         verticalAlignment = Alignment.CenterVertically
     ) {
         LazyRow(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = PaddingValues(end = 8.dp)
         ) {
             items(tabs, key = { it.id }) { tab ->
                 val isSelected = tab.id == selectedTabId
                 Surface(
+                    selected = isSelected,
+                    onClick = { onTabSelected(tab.id) },
                     shape = RoundedCornerShape(12.dp),
-                    color = if (isSelected) Color.White else Color.White.copy(alpha = 0.5f),
+                    color = if (isSelected) Color.White else Color.White.copy(alpha = 0.7f),
+                    border = if (isSelected) null else BorderStroke(1.dp, TabInactiveBorder),
                     shadowElevation = if (isSelected) 2.dp else 0.dp,
-                    modifier = Modifier.clickable { onTabSelected(tab.id) }
+                    modifier = Modifier.semantics { role = Role.Tab }
                 ) {
                     Row(
                         modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
@@ -248,7 +259,7 @@ fun SourceCard(
                 IconButton(onClick = onSpeakClick) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_sound),
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.cd_speak),
                         tint = BrandBlue,
                         modifier = Modifier.size(24.dp)
                     )
@@ -310,7 +321,7 @@ fun SourceCard(
                     textStyle = TextStyle(
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.DarkGray.copy(alpha = 0.6f)
+                        color = TextPrimary
                     ),
                     decorationBox = { innerTextField ->
                         if (inputText.isEmpty()) {
@@ -366,7 +377,7 @@ fun SourceCard(
                                             ) {
                                                 Icon(
                                                     painter = painterResource(id = R.drawable.ic_sound),
-                                                    contentDescription = null,
+                                                    contentDescription = stringResource(R.string.cd_speak),
                                                     modifier = Modifier.size(14.dp)
                                                 )
                                             }
@@ -382,11 +393,13 @@ fun SourceCard(
                                             ) {
                                                 Icon(
                                                     painter = painterResource(id = if (isSelectedWordFavorite) R.drawable.ic_star else R.drawable.ic_star_outlined),
-                                                    contentDescription = null,
+                                                    contentDescription = stringResource(
+                                                        if (isSelectedWordFavorite) R.string.cd_remove_from_favorites else R.string.cd_add_to_favorites
+                                                    ),
                                                     modifier = Modifier.size(14.dp),
                                                     tint = if (isSelectedWordFavorite) Color(
                                                         0xFFFFB300
-                                                    ) else Color.LightGray
+                                                    ) else IconSecondary
                                                 )
                                             }
                                         }
@@ -404,16 +417,16 @@ fun SourceCard(
                 IconButton(onClick = onCopyClick) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_copy),
-                        contentDescription = null,
-                        tint = Color.LightGray,
+                        contentDescription = stringResource(R.string.cd_copy),
+                        tint = IconSecondary,
                         modifier = Modifier.size(24.dp)
                     )
                 }
                 IconButton(onClick = onShareClick) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_share),
-                        contentDescription = null,
-                        tint = Color.LightGray,
+                        contentDescription = stringResource(R.string.cd_share),
+                        tint = IconSecondary,
                         modifier = Modifier.size(24.dp)
                     )
                 }
@@ -472,7 +485,7 @@ fun TargetCard(
                     IconButton(onClick = onSpeakClick) {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_sound),
-                            contentDescription = null,
+                            contentDescription = stringResource(R.string.cd_speak),
                             tint = BrandBlue,
                             modifier = Modifier.size(24.dp)
                         )
@@ -506,24 +519,26 @@ fun TargetCard(
                 IconButton(onClick = onFavoriteClick) {
                     Icon(
                         painter = painterResource(id = if (isFavorite) R.drawable.ic_star else R.drawable.ic_star_outlined),
-                        contentDescription = null,
-                        tint = if (isFavorite) BrandOrange else Color.LightGray,
+                        contentDescription = stringResource(
+                            if (isFavorite) R.string.cd_remove_from_favorites else R.string.cd_add_to_favorites
+                        ),
+                        tint = if (isFavorite) BrandOrange else IconSecondary,
                         modifier = Modifier.size(24.dp)
                     )
                 }
                 IconButton(onClick = onCopyClick) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_copy),
-                        contentDescription = null,
-                        tint = Color.LightGray,
+                        contentDescription = stringResource(R.string.cd_copy),
+                        tint = IconSecondary,
                         modifier = Modifier.size(24.dp)
                     )
                 }
                 IconButton(onClick = onShareClick) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_share),
-                        contentDescription = null,
-                        tint = Color.LightGray,
+                        contentDescription = stringResource(R.string.cd_share),
+                        tint = IconSecondary,
                         modifier = Modifier.size(24.dp)
                     )
                 }
@@ -538,7 +553,7 @@ fun MicButtonSection(
     modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = modifier.padding(horizontal = 32.dp),
+        modifier = modifier,
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {

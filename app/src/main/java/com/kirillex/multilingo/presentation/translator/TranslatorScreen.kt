@@ -20,6 +20,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -27,7 +28,9 @@ import androidx.compose.ui.platform.toClipEntry
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.kirillex.multilingo.R
@@ -217,15 +220,14 @@ fun TranslatorScreenContent(
                         }
 
                         item {
-                            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                MicButtonSection(
-                                    onMicClick = { onIntent(TranslatorIntent.StartVoiceInput) }
-                                )
-
-                                Box(
-                                    modifier = Modifier.padding(end = 16.dp)
-                                        .align(Alignment.CenterEnd)
-                                ) {
+                            CenteredWithTrailing(
+                                modifier = Modifier.fillMaxWidth(),
+                                center = {
+                                    MicButtonSection(
+                                        onMicClick = { onIntent(TranslatorIntent.StartVoiceInput) }
+                                    )
+                                },
+                                trailing = {
                                     Button(
                                         onClick = {
                                             onIntent(TranslatorIntent.AddTranslationTarget(currentTab.id))
@@ -239,7 +241,7 @@ fun TranslatorScreenContent(
                                             defaultElevation = 2.dp
                                         ),
                                         contentPadding = PaddingValues(
-                                            horizontal = 4.dp,
+                                            horizontal = 8.dp,
                                             vertical = 8.dp
                                         )
                                     ) {
@@ -251,11 +253,13 @@ fun TranslatorScreenContent(
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Text(
                                             text = stringResource(R.string.add_language),
-                                            fontWeight = FontWeight.Bold
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                     }
                                 }
-                            }
+                            )
 
 
 //                                val firstResultId = currentTab.results.firstOrNull()?.id
@@ -380,5 +384,37 @@ fun TranslatorScreenPreview() {
             ),
             onIntent = {}
         )
+    }
+}
+
+/**
+ * Places [center] horizontally centered and [trailing] at the end edge.
+ * If both don't fit, [center] shifts toward the start instead of overlapping;
+ * [trailing] is only constrained (e.g. ellipsized) when even that isn't enough.
+ */
+@Composable
+private fun CenteredWithTrailing(
+    center: @Composable () -> Unit,
+    trailing: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    gap: Dp = 8.dp,
+    horizontalPadding: Dp = 16.dp
+) {
+    Layout(contents = listOf(center, trailing), modifier = modifier) { (centerMeasurables, trailingMeasurables), constraints ->
+        val gapPx = gap.roundToPx()
+        val padPx = horizontalPadding.roundToPx()
+        val width = constraints.maxWidth
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val c = centerMeasurables.first().measure(loose)
+        val t = trailingMeasurables.first().measure(
+            loose.copy(maxWidth = (width - 2 * padPx - gapPx - c.width).coerceAtLeast(0))
+        )
+        val height = maxOf(c.height, t.height)
+        val trailingX = width - padPx - t.width
+        val centerX = minOf((width - c.width) / 2, trailingX - gapPx - c.width).coerceAtLeast(padPx)
+        layout(width, height) {
+            c.placeRelative(centerX, (height - c.height) / 2)
+            t.placeRelative(trailingX, (height - t.height) / 2)
+        }
     }
 }
